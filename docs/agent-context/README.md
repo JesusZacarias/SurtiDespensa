@@ -14,6 +14,7 @@ sin reconstruir toda la conversación original.
 5. [`05_CURRENT_STATUS.md`](05_CURRENT_STATUS.md)
 6. [`06_COLLABORATION_GUIDE.md`](06_COLLABORATION_GUIDE.md)
 7. [`07_DECISIONS_AND_GLOSSARY.md`](07_DECISIONS_AND_GLOSSARY.md)
+8. [`08_BACKLOG.md`](08_BACKLOG.md): pendientes técnicos y hoja de ruta. En Todoist solo quedan los hitos.
 
 También debe leerse el archivo [`../../AGENTS.md`](../../AGENTS.md), que contiene
 las reglas operativas aplicables al repositorio.
@@ -27,7 +28,7 @@ las reglas operativas aplicables al repositorio.
 - Evita guardar aquí secretos, tokens, contraseñas o datos personales.
 - Usa rutas relativas para que la documentación funcione local y remotamente.
 
-Última actualización general: **9 de octubre de 2026**.
+Última actualización general: **18 de diciembre de 2026** (se agregó `08_BACKLOG.md`).
 
 ## Material relacionado
 
