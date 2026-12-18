@@ -3,6 +3,7 @@ import 'package:surtidespensa/app/theme/app_colors.dart';
 import 'package:surtidespensa/core/presentation/widgets/app_text_form_field.dart';
 import 'package:surtidespensa/features/recipes/models/measurement_unit.dart';
 import 'package:surtidespensa/features/recipes/presentation/controllers/ingredient_form_controller.dart';
+import 'package:surtidespensa/features/catalog/models/product.dart';
 
 /// Fila editable de un ingrediente dentro de una receta.
 class IngredientFormRow extends StatelessWidget {
@@ -10,12 +11,16 @@ class IngredientFormRow extends StatelessWidget {
     required this.controller,
     required this.onUnitChanged,
     required this.onDelete,
+    this.products = const [],
+    this.onProductSelected,
     super.key,
   });
 
   final IngredientFormController controller;
   final ValueChanged<MeasurementUnit> onUnitChanged;
   final VoidCallback onDelete;
+  final List<Product> products;
+  final ValueChanged<Product>? onProductSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -39,12 +44,58 @@ class IngredientFormRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 20,
-            child: AppTextFormField(
-              controller: controller.nameController,
-              hintText: 'Ingrediente',
-              textCapitalization: TextCapitalization.sentences,
-              contentPadding: compactPadding,
-              validator: _requiredField,
+            child: RawAutocomplete<Product>(
+              textEditingController: controller.nameController,
+              focusNode: controller.nameFocusNode,
+              displayStringForOption: (product) => product.name,
+              optionsBuilder: (value) {
+                final query = value.text.trim().toLowerCase();
+                if (query.isEmpty) return const Iterable<Product>.empty();
+                return products.where(
+                  (product) => product.normalizedName.contains(query),
+                );
+              },
+              onSelected: (product) => onProductSelected?.call(product),
+              fieldViewBuilder:
+                  (context, textController, focusNode, onSubmitted) {
+                    return AppTextFormField(
+                      controller: textController,
+                      focusNode: focusNode,
+                      hintText: 'Ingrediente',
+                      textCapitalization: TextCapitalization.sentences,
+                      contentPadding: compactPadding,
+                      validator: _requiredField,
+                    );
+                  },
+              optionsViewBuilder: (context, onSelected, options) {
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    elevation: 6,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxHeight: 240,
+                        maxWidth: 320,
+                      ),
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        children: options
+                            .map(
+                              (product) => ListTile(
+                                dense: true,
+                                title: Text(product.name),
+                                subtitle: Text(product.category),
+                                onTap: () => onSelected(product),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(width: 6),

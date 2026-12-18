@@ -39,4 +39,17 @@ class RecipeListViewModel extends ChangeNotifier {
 
     notifyListeners();
   }
+
+  Future<bool> deleteRecipe(String id) async {
+    try {
+      await _repository.deleteById(id);
+      await load();
+      return true;
+    } on Object {
+      _status = RecipeListStatus.failure;
+      _errorMessage = 'No se pudo eliminar la receta.';
+      notifyListeners();
+      return false;
+    }
+  }
 }

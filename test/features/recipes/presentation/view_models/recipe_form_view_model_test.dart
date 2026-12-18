@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:surtidespensa/features/recipes/data/recipe_repository.dart';
+import 'package:surtidespensa/features/recipes/data/in_memory_recipe_repository.dart';
 import 'package:surtidespensa/features/recipes/models/ingredient.dart';
 import 'package:surtidespensa/features/recipes/models/measurement_unit.dart';
 import 'package:surtidespensa/features/recipes/models/quantity.dart';
@@ -10,7 +10,7 @@ import 'package:surtidespensa/features/recipes/presentation/view_models/recipe_f
 void main() {
   test('saveRecipe guarda la receta en el repository', () async {
     // Preparar: usamos un repository vacío y una receta válida.
-    final repository = RecipeRepository();
+    final repository = InMemoryRecipeRepository();
     final viewModel = RecipeFormViewModel(repository);
     addTearDown(viewModel.dispose);
 
@@ -28,10 +28,11 @@ void main() {
     );
 
     // Actuar: esperamos porque saveRecipe devuelve un Future.
-    await viewModel.saveRecipe(recipe);
+    final wasSaved = await viewModel.saveRecipe(recipe);
 
     // Comprobar: consultamos el mismo repository recibido por el ViewModel.
     final savedRecipes = await repository.getAll();
+    expect(wasSaved, isTrue);
     expect(savedRecipes, hasLength(1));
     expect(savedRecipes.single, same(recipe));
   });

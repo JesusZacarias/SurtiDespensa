@@ -4,6 +4,7 @@ import 'package:surtidespensa/core/presentation/widgets/app_form_section.dart';
 import 'package:surtidespensa/features/recipes/models/measurement_unit.dart';
 import 'package:surtidespensa/features/recipes/presentation/controllers/ingredient_form_controller.dart';
 import 'package:surtidespensa/features/recipes/presentation/widgets/recipe_form/ingredient_form_row.dart';
+import 'package:surtidespensa/features/catalog/models/product.dart';
 
 /// Presenta la colección editable de ingredientes de una receta.
 class RecipeIngredientsSection extends StatelessWidget {
@@ -12,6 +13,8 @@ class RecipeIngredientsSection extends StatelessWidget {
     required this.onAdd,
     required this.onDelete,
     required this.onUnitChanged,
+    required this.products,
+    required this.onProductSelected,
     super.key,
   });
 
@@ -19,6 +22,8 @@ class RecipeIngredientsSection extends StatelessWidget {
   final VoidCallback onAdd;
   final ValueChanged<int> onDelete;
   final void Function(int index, MeasurementUnit unit) onUnitChanged;
+  final List<Product> products;
+  final void Function(int index, Product product) onProductSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,9 @@ class RecipeIngredientsSection extends StatelessWidget {
                     key: ObjectKey(ingredients[index]),
                     controller: ingredients[index],
                     onUnitChanged: (unit) => onUnitChanged(index, unit),
+                    products: products,
+                    onProductSelected: (product) =>
+                        onProductSelected(index, product),
                     onDelete: () => onDelete(index),
                   ),
                   if (index < ingredients.length - 1)

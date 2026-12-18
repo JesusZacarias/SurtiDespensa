@@ -7,10 +7,12 @@ class Recipe {
   Recipe({
     required String id,
     required String name,
+    String category = 'General',
     required this.baseServings,
     required List<RecipeIngredient> ingredients,
   }) : id = id.trim(),
        name = _cleanName(name),
+       category = _cleanName(category),
        ingredients = List.unmodifiable(ingredients) {
     if (this.id.isEmpty) {
       throw ArgumentError.value(id, 'id', 'No puede estar vacío');
@@ -18,6 +20,9 @@ class Recipe {
 
     if (this.name.isEmpty) {
       throw ArgumentError.value(name, 'name', 'No puede estar vacío');
+    }
+    if (this.category.isEmpty) {
+      throw ArgumentError.value(category, 'category', 'No puede estar vacía');
     }
 
     if (baseServings <= 0) {
@@ -41,6 +46,7 @@ class Recipe {
 
   final String id;
   final String name;
+  final String category;
   final int baseServings;
 
   /// La lista no puede modificarse desde fuera de la receta.
@@ -49,12 +55,14 @@ class Recipe {
   /// Crea una nueva versión conservando el mismo identificador.
   Recipe copyWith({
     String? name,
+    String? category,
     int? baseServings,
     List<RecipeIngredient>? ingredients,
   }) {
     return Recipe(
       id: id,
       name: name ?? this.name,
+      category: category ?? this.category,
       baseServings: baseServings ?? this.baseServings,
       ingredients: ingredients ?? this.ingredients,
     );

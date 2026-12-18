@@ -40,6 +40,8 @@ dependencies:
   path: ^1.9.1 #Ayuda a contruis la ruta del archivo SQLite
   uuid: ^4.6.0 # Ayuda a crear identificadores locales únicos
   intl: ^0.20.3 # Formatear fechas, semnas, cantidades y textos
+  flutter_local_notifications: ^22.3.3 # Recordatorios locales Android/iOS
+  timezone: ^0.11.2 # Programa avisos respetando la zona horaria
 
 
 dev_dependencies:

@@ -8,6 +8,7 @@ import 'package:surtidespensa/features/recipes/presentation/widgets/recipe_form/
 class RecipeBasicInformationSection extends StatelessWidget {
   const RecipeBasicInformationSection({
     required this.nameController,
+    required this.categoryController,
     required this.baseServings,
     required this.onIncrementServings,
     required this.onDecrementServings,
@@ -15,6 +16,7 @@ class RecipeBasicInformationSection extends StatelessWidget {
   });
 
   final TextEditingController nameController;
+  final TextEditingController categoryController;
   final int baseServings;
   final VoidCallback onIncrementServings;
   final VoidCallback onDecrementServings;
@@ -35,6 +37,20 @@ class RecipeBasicInformationSection extends StatelessWidget {
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return 'Escribe el nombre de la receta';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 17),
+          const _FieldLabel('Categoría'),
+          const SizedBox(height: 7),
+          AppTextFormField(
+            controller: categoryController,
+            hintText: 'Ej. Comida mexicana',
+            textCapitalization: TextCapitalization.sentences,
+            validator: (value) {
+              if (value == null || value.trim().isEmpty) {
+                return 'Escribe una categoría';
               }
               return null;
             },

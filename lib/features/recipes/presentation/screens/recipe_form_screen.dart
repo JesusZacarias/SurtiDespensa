@@ -13,6 +13,7 @@ import 'package:surtidespensa/features/recipes/models/measurement_unit.dart';
 import 'package:surtidespensa/features/recipes/presentation/controllers/ingredient_form_controller.dart';
 import 'package:surtidespensa/features/recipes/presentation/widgets/recipe_form/recipe_basic_information_section.dart';
 import 'package:surtidespensa/features/recipes/presentation/widgets/recipe_form/recipe_ingredients_section.dart';
+import 'package:surtidespensa/features/catalog/models/product.dart';
 
 /// Coordina el estado visual y el ciclo de vida del formulario.
 ///
@@ -22,7 +23,10 @@ import 'package:surtidespensa/features/recipes/presentation/widgets/recipe_form/
 class RecipeFormScreen extends StatefulWidget {
   static const name = 'recipe-form';
 
-  const RecipeFormScreen({super.key});
+  const RecipeFormScreen({this.recipe, super.key});
+
+  /// Si existe una receta, el mismo formulario trabaja en modo edición.
+  final Recipe? recipe;
 
   @override
   State<RecipeFormScreen> createState() => _RecipeFormScreenState();
@@ -31,6 +35,7 @@ class RecipeFormScreen extends StatefulWidget {
 class _RecipeFormScreenState extends State<RecipeFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
+  final _categoryController = TextEditingController(text: 'General');
   final _ingredientControllers = <IngredientFormController>[];
 
   int _baseServings = 3;
@@ -38,15 +43,32 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
   @override
   void initState() {
     super.initState();
+    final recipe = widget.recipe;
+    if (recipe == null) {
+      // Iniciamos con una fila vacía, no con ingredientes ficticios.
+      _ingredientControllers.add(IngredientFormController());
+      return;
+    }
 
-    // Iniciamos con una fila vacía, no con ingredientes ficticios. El usuario
-    // entiende inmediatamente qué debe capturar y el formulario sigue limpio.
-    _ingredientControllers.add(IngredientFormController());
+    _nameController.text = recipe.name;
+    _categoryController.text = recipe.category;
+    _baseServings = recipe.baseServings;
+    _ingredientControllers.addAll(
+      recipe.ingredients.map((recipeIngredient) {
+        return IngredientFormController(
+          ingredientId: recipeIngredient.ingredient.id,
+          name: recipeIngredient.ingredient.name,
+          quantity: _formatQuantity(recipeIngredient.quantity.value),
+          unit: recipeIngredient.unit,
+        );
+      }),
+    );
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _categoryController.dispose();
     for (final controller in _ingredientControllers) {
       controller.dispose();
     }
@@ -78,7 +100,16 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     _ingredientControllers[index].unit = unit;
   }
 
-  void _submit() async {
+  void _selectProduct(int index, Product product) {
+    final controller = _ingredientControllers[index];
+    setState(() {
+      controller.ingredientId = product.id;
+      controller.nameController.text = product.name;
+      controller.unit = product.preferredUnit;
+    });
+  }
+
+  Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     final isValid = _formKey.currentState?.validate() ?? false;
 
@@ -87,7 +118,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
 
     final ingredients = _ingredientControllers.map((controller) {
       final ingredient = Ingredient(
-        id: uuid.v4(),
+        id: controller.ingredientId ?? uuid.v4(),
         name: controller.nameController.text,
       );
 
@@ -101,20 +132,32 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     }).toList();
 
     final recipe = Recipe(
-      id: uuid.v4(),
+      id: widget.recipe?.id ?? uuid.v4(),
       name: _nameController.text,
+      category: _categoryController.text,
       baseServings: _baseServings,
       ingredients: ingredients,
     );
 
-    await context.read<RecipeFormViewModel>().saveRecipe(recipe);
+    final wasSaved = await context.read<RecipeFormViewModel>().saveRecipe(
+      recipe,
+    );
 
     if (!mounted) return;
-    context.pop(true);
+    if (wasSaved) {
+      context.pop(true);
+      return;
+    }
+    final message = context.read<RecipeFormViewModel>().errorMessage;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message ?? 'No fue posible guardar la receta.')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final formViewModel = context.watch<RecipeFormViewModel>();
+    final isSaving = formViewModel.status == RecipeFormStatus.saving;
     return Scaffold(
       appBar: _buildAppBar(),
       body: Form(
@@ -126,6 +169,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
             children: [
               RecipeBasicInformationSection(
                 nameController: _nameController,
+                categoryController: _categoryController,
                 baseServings: _baseServings,
                 onIncrementServings: _incrementServings,
                 onDecrementServings: _decrementServings,
@@ -136,14 +180,16 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                 onAdd: _addIngredient,
                 onDelete: _deleteIngredient,
                 onUnitChanged: _changeIngredientUnit,
+                products: formViewModel.products,
+                onProductSelected: _selectProduct,
               ),
             ],
           ),
         ),
       ),
       bottomNavigationBar: AppBottomActionButton(
-        label: 'Guardar receta',
-        onPressed: _submit,
+        label: isSaving ? 'Guardando…' : 'Guardar receta',
+        onPressed: isSaving ? null : _submit,
       ),
     );
   }
@@ -162,9 +208,9 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         ),
       ),
       titleSpacing: 0,
-      title: const Text(
-        'Nueva receta',
-        style: TextStyle(
+      title: Text(
+        widget.recipe == null ? 'Nueva receta' : 'Editar receta',
+        style: const TextStyle(
           color: AppColors.navy,
           fontSize: 28,
           fontWeight: FontWeight.w700,
@@ -172,5 +218,11 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         ),
       ),
     );
+  }
+
+  static String _formatQuantity(double value) {
+    return value == value.truncateToDouble()
+        ? value.toInt().toString()
+        : value.toString();
   }
 }

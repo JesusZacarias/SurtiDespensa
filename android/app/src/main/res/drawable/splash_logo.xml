@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Símbolo de SurtiDespensa dibujado como vector para conservar nitidez en
+  cualquier densidad de pantalla y evitar incorporar imágenes pesadas.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+
+    <!-- Contenedor blanco que también funciona dentro de la máscara de
+         Android 12. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M80,6 A74,74 0,1 1,79.99,6 Z" />
+
+    <!-- Techo de la despensa. -->
+    <path
+        android:fillColor="#07142E"
+        android:pathData="M50,39 L110,39 L122,60 L38,60 Z" />
+
+    <!-- Cuerpo principal. -->
+    <path
+        android:fillColor="#00897B"
+        android:pathData="M44,60 L116,60 L110,120 L50,120 Z" />
+
+    <!-- Toldo: las curvas inferiores recuerdan los puestos de mercado. -->
+    <path
+        android:fillColor="#E2F3F1"
+        android:pathData="M43,60 L61,60 L61,70 C61,76 55,79 50,76 C46,74 43,70 43,66 Z M70,60 L90,60 L90,70 C90,76 84,79 80,76 C74,79 70,76 70,70 Z M99,60 L117,60 L117,66 C117,72 113,76 108,77 C103,77 99,74 99,70 Z" />
+
+    <!-- Puerta y productos, una síntesis visual de planear y surtir. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M71,88 L89,88 L89,120 L71,120 Z M96,87 A7,7 0,1 1,95.99,87 Z M55,92 A6,6 0,1 1,54.99,92 Z" />
+    <path
+        android:fillColor="#07142E"
+        android:pathData="M84,104 A2.5,2.5 0,1 1,83.99,104 Z" />
+</vector>

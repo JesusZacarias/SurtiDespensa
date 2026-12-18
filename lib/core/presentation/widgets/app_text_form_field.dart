@@ -13,6 +13,7 @@ class AppTextFormField extends StatelessWidget {
     this.keyboardType,
     this.textCapitalization = TextCapitalization.none,
     this.contentPadding,
+    this.focusNode,
     super.key,
   });
 
@@ -22,11 +23,13 @@ class AppTextFormField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextCapitalization textCapitalization;
   final EdgeInsetsGeometry? contentPadding;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      focusNode: focusNode,
       keyboardType: keyboardType,
       textCapitalization: textCapitalization,
       style: const TextStyle(color: AppColors.navy, fontSize: 17),

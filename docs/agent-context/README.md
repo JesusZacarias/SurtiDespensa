@@ -33,3 +33,5 @@ las reglas operativas aplicables al repositorio.
 
 - [`../presentations/anteproyecto-mvp-surtidespensa.html`](../presentations/anteproyecto-mvp-surtidespensa.html):
   presentación ejecutiva y visual del anteproyecto del MVP.
+- [`../manuals/manual-desarrollo-mvp.html`](../manuals/manual-desarrollo-mvp.html):
+  manual técnico y educativo de la implementación local.

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colores del arranque nativo. Replican la identidad visual de Flutter
+         para que no exista un destello blanco antes de mostrar la aplicación. -->
+    <color name="splash_background">#F0F8F7</color>
+    <color name="splash_icon_background">#FFFFFF</color>
+</resources>

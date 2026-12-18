@@ -18,7 +18,10 @@ class RecipeListScreen extends StatelessWidget {
       body: _RecipeListBody(viewModel: viewModel),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          await context.pushNamed(RecipeFormScreen.name);
+          final wasSaved = await context.pushNamed<bool>(RecipeFormScreen.name);
+          if (wasSaved == true && context.mounted) {
+            await context.read<RecipeListViewModel>().load();
+          }
         },
         child: const Icon(Icons.add),
       ),
@@ -47,9 +50,56 @@ class _RecipeListBody extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         itemCount: viewModel.recipes.length,
         itemBuilder: (context, index) {
-          return RecipeCard(recipe: viewModel.recipes[index]);
+          final recipe = viewModel.recipes[index];
+          return RecipeCard(
+            recipe: recipe,
+            onEdit: () async {
+              final wasSaved = await context.pushNamed<bool>(
+                RecipeFormScreen.name,
+                extra: recipe,
+              );
+              if (wasSaved == true && context.mounted) {
+                await context.read<RecipeListViewModel>().load();
+              }
+            },
+            onDelete: () => _confirmDelete(context, recipe.id, recipe.name),
+          );
         },
       ),
     };
+  }
+
+  Future<void> _confirmDelete(
+    BuildContext context,
+    String recipeId,
+    String recipeName,
+  ) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar receta'),
+        content: Text('¿Quieres eliminar “$recipeName”?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (shouldDelete != true || !context.mounted) return;
+    final deleted = await context.read<RecipeListViewModel>().deleteRecipe(
+      recipeId,
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(deleted ? 'Receta eliminada' : 'No se pudo eliminar'),
+      ),
+    );
   }
 }
