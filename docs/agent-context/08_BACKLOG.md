@@ -15,15 +15,16 @@ recordatorios locales e historial, sobre SQLite y con 33 pruebas.
 ## Hoja de ruta hacia la versión 1.1 (cuenta y sincronización)
 
 Se trabaja en casa: fines de semana y días libres. Esfuerzo estimado: 7 a 8 días
-efectivos.
+efectivos. Todo el trabajo de SurtiDespensa se hace en febrero, después del
+lanzamiento de Juchari Uandakua (29 de enero de 2027), para no empalmarse.
 
 | Fase | Contenido | Esfuerzo | Fecha propuesta |
 |---|---|---|---|
-| A | Cierre y validación del MVP 1.0 | 0.5 día | 20 dic 2026 |
-| B | Diseño de la sincronización (decisiones antes de código) | 1 día | 27 dic 2026 |
-| C | Supabase: esquema, RLS y cuenta | 2 días | 10 ene 2027 |
-| D | Sincronización offline first | 3 a 4 días | 24 ene 2027 |
-| E | Cierre y APK 1.1 | 0.5 a 1 día | 31 ene 2027 |
+| A | Cierre y validación del MVP 1.0 | 0.5 día | 6 feb 2027 |
+| B | Diseño de la sincronización (decisiones antes de código) | 1 día | 7 feb 2027 |
+| C | Supabase: esquema, RLS y cuenta | 2 días | 14 feb 2027 (13 y 14 feb) |
+| D | Sincronización offline first | 3 a 4 días | 27 feb 2027 (20, 21 y 27 feb) |
+| E | Cierre y APK 1.1 | 0.5 a 1 día | 28 feb 2027 |
 
 ### Fase A · Cierre y validación del MVP 1.0
 
